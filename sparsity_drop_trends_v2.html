@@ -1,0 +1,124 @@
+
+<h2 class="sr-only">Performance drop trends under structured pruning across calibration and evaluation dataset pairs</h2>
+
+<style>
+.sec{font-size:13px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.03em;margin:2rem 0 .5rem;padding-bottom:6px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1.5rem}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--color-text-secondary);margin-bottom:10px}
+.ld{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+.cl{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500}
+</style>
+
+<div style="padding:1rem 0">
+
+<p class="sec">Panel A — Same-domain: Mutual ↔ Dream</p>
+<div class="leg">
+  <span><span class="ld" style="background:#7F77DD"></span>Calib Mutual → Eval Dream</span>
+  <span><span class="ld" style="background:#1D9E75"></span>Calib Dream → Eval Mutual R@1</span>
+</div>
+<div class="g2">
+  <div><div class="cl">Calib Mutual → Eval Dream (acc %drop)</div>
+    <div style="position:relative;height:220px"><canvas id="c1" role="img" aria-label="Dream drop under Mutual calibration">20%=-4.40, 30%=-7.58, 40%=-10.67, 50%=-15.51</canvas></div></div>
+  <div><div class="cl">Calib Dream → Eval Mutual R@1 (%drop)</div>
+    <div style="position:relative;height:220px"><canvas id="c2" role="img" aria-label="Mutual R@1 drop under Dream calibration">20%=-1.36, 30%=-2.48, 40%=-7.90, 50%=-13.76</canvas></div></div>
+</div>
+
+<p class="sec">Panel B — Same-domain: Piqa ↔ Hellaswag</p>
+<div class="leg">
+  <span><span class="ld" style="background:#7F77DD"></span>Calib Piqa → Eval Hellaswag</span>
+  <span><span class="ld" style="background:#1D9E75"></span>Calib Hellaswag → Eval Piqa</span>
+</div>
+<div class="g2">
+  <div><div class="cl">Calib Piqa → Eval Hellaswag (%drop)</div>
+    <div style="position:relative;height:220px"><canvas id="c3" role="img" aria-label="Hellaswag drop under Piqa calibration">20%=-2.79, 30%=-6.33, 40%=-12.47, 50%=-20.29</canvas></div></div>
+  <div><div class="cl">Calib Hellaswag → Eval Piqa (%drop)</div>
+    <div style="position:relative;height:220px"><canvas id="c4" role="img" aria-label="Piqa drop under Hellaswag calibration">20%=-0.20, 30%=-1.66, 40%=-2.91, 50%=-5.33</canvas></div></div>
+</div>
+
+<p class="sec">Panel C — Cross-domain pairs (6 directions, 2×3 grid)</p>
+<div class="leg">
+  <span><span class="ld" style="background:#7F77DD"></span>Mutual→Piqa</span>
+  <span><span class="ld" style="background:#1D9E75"></span>Piqa→Mutual R@1</span>
+  <span><span class="ld" style="background:#D85A30"></span>Hellaswag→Dream</span>
+  <span><span class="ld" style="background:#BA7517"></span>Dream→Piqa</span>
+  <span><span class="ld" style="background:#378ADD"></span>Piqa→Dream</span>
+  <span><span class="ld" style="background:#888780"></span>Dream→Hellaswag</span>
+</div>
+
+<div class="g2">
+  <div><div class="cl">Calib Mutual → Eval Piqa (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c5" role="img" aria-label="Piqa drop under Mutual calibration">20%=-2.42, 30%=-4.84, 40%=-10.47, 50%=-15.39</canvas></div></div>
+  <div><div class="cl">Calib Piqa → Eval Mutual R@1 (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c6" role="img" aria-label="Mutual R@1 drop under Piqa calibration">20%=-2.48, 30%=-6.10, 40%=-15.58, 50%=-21.68</canvas></div></div>
+  <div><div class="cl">Calib Hellaswag → Eval Dream (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c7" role="img" aria-label="Dream drop under Hellaswag calibration">20%=-3.61, 30%=-5.43, 40%=-7.64, 50%=-13.13</canvas></div></div>
+  <div><div class="cl">Calib Dream → Eval Piqa (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c8" role="img" aria-label="Piqa drop under Dream calibration">20%=-2.97, 30%=-5.20, 40%=-9.98, 50%=-15.67</canvas></div></div>
+  <div><div class="cl">Calib Piqa → Eval Dream (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c9" role="img" aria-label="Dream drop under Piqa calibration">20%=-6.42, 30%=-7.29, 40%=-13.70, 50%=-19.71</canvas></div></div>
+  <div><div class="cl">Calib Dream → Eval Hellaswag (%drop)</div>
+    <div style="position:relative;height:240px"><canvas id="c10" role="img" aria-label="Hellaswag drop under Dream calibration">20%=-4.94, 30%=-9.42, 40%=-19.47, 50%=-32.11</canvas></div></div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const sp = ['20%','30%','40%','50%'];
+
+function mkChart(id, data, color) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  new Chart(el, {
+    type: 'line',
+    data: {
+      labels: sp,
+      datasets: [{
+        data,
+        borderColor: color,
+        backgroundColor: color + '1A',
+        borderWidth: 2.5,
+        pointRadius: 5,
+        pointBackgroundColor: color,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1.5,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.parsed.y.toFixed(2) + '%'
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { font: { size: 12 }, autoSkip: false },
+          grid: { display: false }
+        },
+        y: {
+          ticks: { font: { size: 11 }, callback: v => v.toFixed(1) + '%' },
+          grid: { color: 'rgba(128,128,128,0.1)' }
+        }
+      }
+    }
+  });
+}
+
+mkChart('c1',  [-4.40, -7.58, -10.67, -15.51], '#7F77DD');
+mkChart('c2',  [-1.36, -2.48,  -7.90, -13.76], '#1D9E75');
+mkChart('c3',  [-2.79, -6.33, -12.47, -20.29], '#7F77DD');
+mkChart('c4',  [-0.20, -1.66,  -2.91,  -5.33], '#1D9E75');
+mkChart('c5',  [-2.42, -4.84, -10.47, -15.39], '#7F77DD');
+mkChart('c6',  [-2.48, -6.10, -15.58, -21.68], '#1D9E75');
+mkChart('c7',  [-3.61, -5.43,  -7.64, -13.13], '#D85A30');
+mkChart('c8',  [-2.97, -5.20,  -9.98, -15.67], '#BA7517');
+mkChart('c9',  [-6.42, -7.29, -13.70, -19.71], '#378ADD');
+mkChart('c10', [-4.94, -9.42, -19.47, -32.11], '#888780');
+</script>
